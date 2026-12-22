@@ -333,12 +333,12 @@ Cells 0, 3, 14 of `non_linear_eq3.ipynb`. Changed: `population_size=50`, `n_tria
 ## 8. Citation
 
 ```bibtex
-@article{nikcha2026beyond,
+@article{nikcha2027beyond,
   title   = {Beyond First-Order Spectral Nulling: Phase-Optimized Waveform Design for Integrated Sensing and Communication},
   author  = {Nikcha, Ori and Naveh, Harel and Weiss, Amir},
   journal = {IEEE Transactions on Aerospace and Electronic Systems},
   note    = {submitted},
-  year    = {2026}
+  year    = {2027}
 }
 ```
 
