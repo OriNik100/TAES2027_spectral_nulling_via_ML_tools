@@ -63,8 +63,9 @@ jupyter lab            # or: jupyter notebook
 ```
 
 Open any notebook in this folder and press **Run All**. Every notebook ends with a **compare cell** that loads the
-paper's own figure data from `artical_results/` (or the numbers printed in the paper's tables) and prints **PASS / FAIL**.
-Each notebook is independent - run them in any order. Steps 1, 4, 5, 8 and 9 take about a minute each.
+paper's own figure data from `article_results/` (or the numbers printed in the paper's tables) and prints **PASS / FAIL**.
+Notebooks that reproduce a figure then draw it **as it appears in the paper** (same labels, colours and axes) and save it
+in `outputs/` (e.g. `fig9_ser.png`). Each notebook is independent - run them in any order. Steps 1, 4, 5, 8 and 9 take about a minute each.
 
 ---
 
@@ -79,18 +80,18 @@ Each notebook is independent - run them in any order. Steps 1, 4, 5, 8 and 9 tak
 | 03c | `03c_solution_C.ipynb` | regenerates **solution C** (LPF in the loss) | ~11 min | Table II row C after LPF within 0.05 dB (see [§7](#7-reproducibility-notes)) |
 | 04 | `04_table2_fig8_matched_filter.ipynb` | **Table II**, **Fig. 8** | ~10 s | all 20 Table II values exact (LFM, linearized, A, B, C) · Fig. 8 max diff 5·10⁻⁷ dB |
 | 05 | `05_fig7_psd.ipynb` | **Fig. 7** | ~5 s | max diff 5·10⁻⁷ dB |
-| 06 | `06_fig9_ser.ipynb` | **Fig. 9** | ~45 min | SER of B and linearized bit-exact (seeded; equal to all digits of the original `SER_results_r1.csv`) |
-| 07 | `07_fig10_rmse.ipynb` | **Fig. 10** | **~9 h** (10⁶ trials) | Monte Carlo - statistical agreement |
+| 06 | `06_fig9_ser.ipynb` | **Fig. 9** | ~70 min | B and linearized bit-exact (seeded; equal to all digits of the original `SER_results_r1.csv`) · A within Monte Carlo error (all points < 1.6 σ) |
+| 07 | `07_fig10_rmse.ipynb` | **Fig. 10** | **~9 h** (10⁶ trials) | all 4 curves bit-exact (seeded; all 300 values equal to the 6 decimals of the `.dat` file) |
 | 08 | `08_fig14_ambiguity.ipynb` | **Fig. 14** (a)–(c) | ~10 s | max diff 5·10⁻⁵ dB |
-| 09 | `09_optuna_trial_rerun.ipynb` | one trial of the **Optuna database** | ~1.5 min | trial #1259 reproduced, max diff 1.8·10⁻¹¹ dB |
+| 09 | `09_optuna_trial_rerun.ipynb` | 8 trials of the **Optuna database** (A, B and six others) | ~10 min | all identical (max diff 1.5·10⁻⁶ dB) |
 | 10 | `10_optuna_full_search.ipynb` | the whole **Pareto search** | **~26 h** | new study, similar front (sampler has no seed) |
 | 11 | `11_fig11_ser_C.ipynb` | **Fig. 11** (SER, solution C) | ~45 min | linearized bit-exact · C within Monte Carlo error (all points < 2.2 σ) |
 | 12 | `12_fig12_matched_filter_C.ipynb` | **Fig. 12** (matched filter after LPF, C) | ~10 s | max diff 5·10⁻⁷ dB |
-| 13 | `13_fig13_rmse_C.ipynb` | **Fig. 13** (RMSE with LPF, C) | ~20 min (10⁵ trials) / ~4.4 h (10⁶) | chirp, C, linearized within 0.3 % (median) |
+| 13 | `13_fig13_rmse_C.ipynb` | **Fig. 13** (RMSE with LPF, C) | **~4.1 h** (10⁶ trials) | all 3 curves bit-exact (seeded; all 300 values equal to the 6 decimals of the `.dat` file) |
 | 14 | `14_fig14d_ambiguity_C.ipynb` | **Fig. 14(d)** (ambiguity after LPF, C) | ~10 s | max diff 5·10⁻⁵ dB |
 
-Notebooks 01–06, 03b, 03c, 08, 09 and 11–14 are saved **with their outputs**, so the results can be read on GitHub without
-running anything. Notebooks 07 and 10 are saved without outputs because of their run time.
+Notebooks 01–09 (with 03b, 03c) and 11–14 are saved **with their outputs**, so the results can be read on GitHub without
+running anything. Notebook 10 (~26 h) is saved without outputs.
 
 ```mermaid
 flowchart LR
@@ -161,7 +162,7 @@ The only cells that are not original code are clearly labelled:
 │   ├── simulation_results_1259.npz   # solution A (+ linearized waveform as s_lin)
 │   ├── simulation_results_871.npz    # solution B (+ linearized waveform as s_lin)
 │   └── simulation_results_lpf_considered.npz   # solution C (+ linearized waveform as s_lin)
-├── artical_results/             # the paper's figure data (.dat files used for the TikZ figures) + INDEX.md
+├── article_results/             # the paper's figure data (.dat files used for the TikZ figures) + INDEX.md
 ├── outputs/                     # everything the notebooks save (figures, .npz, .csv)
 └── docs/images/                 # pictures used in this README
 ```
@@ -222,7 +223,7 @@ Compare: Table II row C.
 
 Same cells as notebooks 06 (SER), 12 = cell 11 of `non_linear_eq3_final_version.ipynb` (matched filter after the LPF),
 07 (RMSE) and 08 (ambiguity), run on `data/simulation_results_lpf_considered.npz`. Changed: the file names; in 13 the
-receiver filter stays on (as in the paper's Fig. 13) and the saved run used 10⁵ trials per SNR point (paper: 10⁶).
+receiver filter stays on (as in the paper's Fig. 13), with the paper's 10⁶ trials per SNR point.
 </details>
 
 <details>
@@ -244,8 +245,8 @@ Cells 0–3 of `ofdm_creation.ipynb`, for B and then A. Changed: the file name l
 <summary><b>06 · Fig. 9 - SER</b></summary>
 
 Cells 0–6 and 8 of `ofdm_creation.ipynb`. Changed in the SER cell: `StC_ratio = [1]`, the four linearized (Vouras)
-lines switched on, the CSV and figure names. For curve A, load `simulation_results_1259.npz` in cell 2.
-Quick check: `SNR = [0, 2, 4, 6, 8, 10]` (~3 min, identical to the first six points of the full run).
+lines switched on, the CSV and figure names. Then cells 2 and 8 again for curve A (`simulation_results_1259.npz`,
+linearized lines left commented out as in the original). Quick check: `SNR = [0, 2, 4, 6, 8, 10]` (~5 min).
 </details>
 
 <details>
@@ -254,7 +255,8 @@ Quick check: `SNR = [0, 2, 4, 6, 8, 10]` (~3 min, identical to the first six poi
 `sensing_operation_claude.py` main() sections 1–7, for B and then A. Changed: the file names, and the filter band in
 section 2 is opened to the full band [−Fs/2, Fs/2] - the paper's Fig. 10 is computed on the transmitted waveforms
 **without** the receiver filter. `N_TRIALS_SWEEP = 1_000_000` as in the paper (~4.4 h per waveform);
-`20_000` gives a noisier quick look in ~5 min.
+`20_000` gives a noisier quick look in ~5 min. A one-line cell (not original) restarts the module's random generator
+before the A half, as a separate run of the script would; with it, all four curves are bit-exact.
 </details>
 
 <details>
@@ -264,10 +266,10 @@ section 2 is opened to the full band [−Fs/2, Fs/2] - the paper's Fig. 10 is co
 </details>
 
 <details>
-<summary><b>09 · Re-run one Optuna trial</b></summary>
+<summary><b>09 · Re-run Optuna trials</b></summary>
 
-Cells 0, 3, 14 of `non_linear_eq3.ipynb` (cell 14 without the study launch at its end). The compare cell reads the
-stored parameters of `TRIAL = 1259` and calls the objective once. Any other trial number works.
+Cells 0, 3, 14 of `non_linear_eq3.ipynb` (cell 14 without the study launch at its end). The compare cell reruns eight
+stored trials - A (#1259), B (#871) and six others - and compares the three objectives with the database.
 </details>
 
 <details>
@@ -315,12 +317,18 @@ Cells 0, 3, 14 of `non_linear_eq3.ipynb`. Changed: `population_size=50`, `n_tria
   (`s_lin` in the `.npz` files), which is the one in the paper.
 * **Fig. 10 is computed without the receiver filter**, on the transmitted waveforms; `sensing_operation_claude.py`
   filters by default, so notebook 07 opens the filter band.
+* **The RMSE Monte Carlo is seeded** (`default_rng(42)` in `sensing_operation_claude.py`) and reproduces the article
+  bit for bit when the sections run in order with the paper's 10⁶ trials: the ROC (section 5) and correlation plot
+  (section 6) draw from the same generator before the RMSE sweep, so they must not be skipped. Figs. 10 and 13 are
+  bit-exact (notebooks 07 and 13).
 * **SER is seeded** (`np.random.seed(42)` at the start of the SER cell), so it is bit-exact for B and the linearized
-  waveform. One exception: the article's C curve in Fig. 11 was computed with a different random sequence (the stored C
-  waveform with the seeded cell gives other draws), so notebook 11 checks that curve statistically: every point is within
-  2.2 Monte Carlo standard deviations of the article.
+  waveform. Two exceptions: the article's A curve in Fig. 9 and C curve in Fig. 11 were computed in other runs (other
+  random draws, even with the stored waveforms), so notebooks 06 and 11 check those curves statistically: every point is
+  within 1.6 (A) and 2.2 (C) Monte Carlo standard deviations of the article.
 * **The Optuna sampler has no seed**, so a new search (notebook 10) explores different β values and gives a similar,
-  not identical, Pareto front. Notebook 09 shows that the stored trials come from this code.
+  not identical, Pareto front. Notebook 09 shows that the stored trials come from this code. Like the 50 000-step
+  waveform runs, a few trials follow a rounding-sensitive path, so on another computer their last digits can differ
+  slightly from the database.
 * **Solution B regenerates exactly** (notebook 03b): its best result is reached early (iteration 705), before rounding
   differences can grow, so the regenerated waveform equals the stored one to ~10⁻¹⁰.
 * **Solution C regenerates to the same filtered performance** (notebook 03c): PSLR / ISLR after the LPF within ~0.05 dB of
