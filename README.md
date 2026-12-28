@@ -62,6 +62,54 @@ pip install -r requirements.txt
 jupyter lab            # or: jupyter notebook
 ```
 
+To regenerate solutions A and C and the single null **bit for bit** (notebooks 03, 03c and 02), use the reference
+environment below. All other results do not depend on the computer.
+
+### Reference environment
+
+The computer on which all waveforms of the paper regenerate bit-identical (checked December 2026):
+
+| | Reference setup |
+|---|---|
+| OS | Windows 11 (build 26100), 64-bit |
+| CPU | Intel Core i7-10510U @ 1.80 GHz, 4 cores / 8 threads, AVX2 (no AVX-512) |
+| Python | 3.9.1, 64-bit (python.org installer, no conda) |
+| torch | 2.8.0+cpu (CPU build: Intel MKL 2025.2, oneDNN 3.7.1, OpenMP; default 4 threads) |
+| numpy | 2.0.2 (OpenBLAS 0.3.27) |
+| scipy · matplotlib · optuna | 1.13.1 · 3.9.4 · 4.7.0 |
+| scikit-learn · plotly · pandas | 1.6.1 · 6.5.2 · 2.3.3 |
+| ipykernel · nbformat | 6.31.0 · 5.10.4 |
+| Environment variables | none set (`OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `MKL_CBWR` unset) |
+
+To set it up:
+
+```bash
+python -m venv venv39              # with Python 3.9
+venv39\Scripts\activate            # Linux/macOS: source venv39/bin/activate
+pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-exact.txt
+```
+
+To compare a computer with the reference setup, run `python env_report.py`. It writes `env_report.txt` with the
+versions above and a numeric fingerprint (short hashes of a few fixed FFT, matrix and Adam computations). On the
+reference setup the fingerprint is:
+
+```
+numpy fft (N=2**14)     : 5a7a3eb67d512099
+numpy matmul 300x300    : 025094bbfea9a2c5
+numpy exp/sin           : 4a81c41464718c81
+np.random.seed(42) draw : 59cc0bd7448e6756
+torch fft (N=2**14)     : 1c6ae2e954710d3b
+torch matmul 300x300    : 374fbf0fa72e72da
+torch exp(1j*phi)       : 04df4be2cd0c07ce
+torch 200 Adam steps    : 0a1546adfffed80e
+```
+
+If the torch lines match, notebooks 02, 03 and 03c should return the stored waveforms sample for sample. If they
+differ, the regenerated waveforms match in performance (within a few hundredths of a dB, see [§7](#7-reproducibility-notes)),
+not sample by sample. The `np.random.seed(42)` line matches on every computer we tried, which is why the SER and RMSE
+results (notebooks 06, 07, 11, 13) are bit-exact everywhere.
+
 Open any notebook in this folder and press **Run All**. Every notebook ends with a **compare cell** that loads the
 paper's own figure data from `article_results/` (or the numbers printed in the paper's tables) and prints **PASS / FAIL**.
 Notebooks that reproduce a figure then draw it **as it appears in the paper** (same labels, colours and axes) and save it
@@ -74,18 +122,18 @@ in `outputs/` (e.g. `fig9_ser.png`). Each notebook is independent - run them in 
 | # | Notebook | Paper result | Run time | Result of the check (on our machine) |
 |---|---|---|---|---|
 | 01 | `01_table1_fig6_pareto.ipynb` | **Table I**, **Fig. 6** | ~15 s | Table I exact · 1 344 trials, max diff 5·10⁻⁷ dB · 161-trial Pareto front identical |
-| 02 | `02_fig3_fig4_single_null.ipynb` | **Fig. 3**, **Fig. 4** | ~3 min | proposed within 0.037 dB (PSD) / 0.004 dB (MF) · chirp and linearized exact |
-| 03 | `03_solution_A.ipynb` | regenerates **solution A** | ~15 min | Table II row A within 0.1 dB (see [§7](#7-reproducibility-notes)) |
+| 02 | `02_fig3_fig4_single_null.ipynb` | **Fig. 3**, **Fig. 4** | ~3 min | chirp and linearized exact · proposed bit-identical on the reference setup, otherwise within 0.04 dB (see [§7](#7-reproducibility-notes)) |
+| 03 | `03_solution_A.ipynb` | regenerates **solution A** | ~15 min | bit-identical to the stored A on the reference setup · otherwise Table II row A within 0.1 dB (see [§7](#7-reproducibility-notes)) |
 | 03b | `03b_solution_B.ipynb` | regenerates **solution B** | ~11 min | Table II row B exact · waveform equal to the stored file (~1e-10) |
-| 03c | `03c_solution_C.ipynb` | regenerates **solution C** (LPF in the loss) | ~11 min | Table II row C after LPF within 0.05 dB (see [§7](#7-reproducibility-notes)) |
+| 03c | `03c_solution_C.ipynb` | regenerates **solution C** (LPF in the loss) | ~11 min | bit-identical to the stored C on the reference setup · otherwise Table II row C after LPF within 0.05 dB (see [§7](#7-reproducibility-notes)) |
 | 04 | `04_table2_fig8_matched_filter.ipynb` | **Table II**, **Fig. 8** | ~10 s | all 20 Table II values exact (LFM, linearized, A, B, C) · Fig. 8 max diff 5·10⁻⁷ dB |
 | 05 | `05_fig7_psd.ipynb` | **Fig. 7** | ~5 s | max diff 5·10⁻⁷ dB |
-| 06 | `06_fig9_ser.ipynb` | **Fig. 9** | ~70 min | B and linearized bit-exact (seeded; equal to all digits of the original `SER_results_r1.csv`) · A within Monte Carlo error (all points < 1.6 σ) |
+| 06 | `06_fig9_ser.ipynb` | **Fig. 9** | ~70 min | all 3 curves bit-exact (seeded; A curve updated in Dec. 2026, see [§7](#7-reproducibility-notes)) |
 | 07 | `07_fig10_rmse.ipynb` | **Fig. 10** | **~9 h** (10⁶ trials) | all 4 curves bit-exact (seeded; all 300 values equal to the 6 decimals of the `.dat` file) |
 | 08 | `08_fig14_ambiguity.ipynb` | **Fig. 14** (a)–(c) | ~10 s | max diff 5·10⁻⁵ dB |
 | 09 | `09_optuna_trial_rerun.ipynb` | 8 trials of the **Optuna database** (A, B and six others) | ~10 min | all identical (max diff 1.5·10⁻⁶ dB) |
 | 10 | `10_optuna_full_search.ipynb` | the whole **Pareto search** | **~26 h** | new study, similar front (sampler has no seed) |
-| 11 | `11_fig11_ser_C.ipynb` | **Fig. 11** (SER, solution C) | ~45 min | linearized bit-exact · C within Monte Carlo error (all points < 2.2 σ) |
+| 11 | `11_fig11_ser_C.ipynb` | **Fig. 11** (SER, solution C) | ~45 min | both curves bit-exact (seeded; C curve updated in Dec. 2026, see [§7](#7-reproducibility-notes)) |
 | 12 | `12_fig12_matched_filter_C.ipynb` | **Fig. 12** (matched filter after LPF, C) | ~10 s | max diff 5·10⁻⁷ dB |
 | 13 | `13_fig13_rmse_C.ipynb` | **Fig. 13** (RMSE with LPF, C) | **~4.1 h** (10⁶ trials) | all 3 curves bit-exact (seeded; all 300 values equal to the 6 decimals of the `.dat` file) |
 | 14 | `14_fig14d_ambiguity_C.ipynb` | **Fig. 14(d)** (ambiguity after LPF, C) | ~10 s | max diff 5·10⁻⁵ dB |
@@ -143,6 +191,8 @@ The only cells that are not original code are clearly labelled:
 (repository root)
 ├── README.md
 ├── requirements.txt
+├── requirements-exact.txt       # exact versions of the reference setup (bit-identical A, C and single null)
+├── env_report.py                # prints this computer's versions and numeric fingerprint (compare with §1)
 ├── 01_table1_fig6_pareto.ipynb  …  14_fig14d_ambiguity_C.ipynb   # one notebook per validation step
 ├── original_notebooks/          # the notebooks we worked in; every step quotes their cell numbers
 │   ├── non_linear_eq3.ipynb               # optimisation, Optuna objective and Pareto plots
@@ -305,13 +355,20 @@ Cells 0, 3, 14 of `non_linear_eq3.ipynb`. Changed: `population_size=50`, `n_tria
 
 * **The stored waveforms are the reference.** `data/simulation_results_1259.npz` (A), `data/simulation_results_871.npz` (B)
   and `data/simulation_results_lpf_considered.npz` (C) are the waveforms behind the paper. Every figure and table computed
-  from them is reproduced exactly (notebooks 04, 05, 08, 12, 14) or bit for bit (SER, notebooks 06 and 11 - except the C
-  curve of Fig. 11, see below).
+  from them is reproduced exactly (notebooks 04, 05, 08, 12, 14) or bit for bit (SER, notebooks 06 and 11).
 * **Regenerating a waveform is machine-dependent.** 50 000 Adam steps are a long chain of floating-point operations;
   different processors and library versions round the last digits differently, so a regenerated waveform is not
   identical sample by sample. Its performance is: solution A comes back within about 0.05 dB on Table II, solution C within
   0.05 dB after the LPF, the single null within 0.04 dB. A seed does not help here, because the run contains no random numbers. On one machine the
   result is the same every time.
+* **On the reference setup, A, C and the single null regenerate bit-identical.** With the versions in
+  `requirements-exact.txt` (Windows 11, Intel Core i7-10510U, Python 3.9.1, torch 2.8.0 CPU, numpy 2.0.2), notebooks 03
+  and 03c return waveforms equal to `data/simulation_results_1259.npz` and `data/simulation_results_lpf_considered.npz`
+  in every sample, and notebook 02 returns the single-null waveform `data/simulation_results_one_null.npz`, which
+  reproduces Figs. 3 and 4 to the rounding of the `.dat` files (checked December 2026). On a Linux server (Xeon, AVX-512, torch 2.15.0, numpy 2.5.3) the same notebooks give
+  A within 0.015 rad RMS in phase. `outputs/simulation_results_A_regenerated.npz` (notebook 03) and
+  `outputs/simulation_results_lpf_considered.npz` (notebook 03c) and `outputs/simulation_results_one_null.npz` (notebook 02)
+  are the bit-identical A, C and single-null waveforms regenerated on the reference setup.
 * **The linearized solution** (`getphi`) solves an ill-conditioned linear system (condition number ~3·10¹³), so the
   value computed on the fly differs slightly between machines. The notebooks use the stored linearized waveform
   (`s_lin` in the `.npz` files), which is the one in the paper.
@@ -321,17 +378,20 @@ Cells 0, 3, 14 of `non_linear_eq3.ipynb`. Changed: `population_size=50`, `n_tria
   bit for bit when the sections run in order with the paper's 10⁶ trials: the ROC (section 5) and correlation plot
   (section 6) draw from the same generator before the RMSE sweep, so they must not be skipped. Figs. 10 and 13 are
   bit-exact (notebooks 07 and 13).
-* **SER is seeded** (`np.random.seed(42)` at the start of the SER cell), so it is bit-exact for B and the linearized
-  waveform. Two exceptions: the article's A curve in Fig. 9 and C curve in Fig. 11 were computed in other runs (other
-  random draws, even with the stored waveforms), so notebooks 06 and 11 check those curves statistically: every point is
-  within 1.6 (A) and 2.2 (C) Monte Carlo standard deviations of the article.
+* **SER is seeded** (`np.random.seed(42)` at the start of the SER cell), so every SER curve is bit-exact, and the
+  same on every computer (notebooks 06 and 11 give identical error counts on the reference setup and on a Linux server).
+* **The A curve of Fig. 9 and the C curve of Fig. 11 were updated in December 2026.** In the first submission these two
+  curves had been computed from earlier versions of the A and C waveforms: with the same code and the same random draws
+  (the linearized curve of the same run matches exactly), only the waveform can explain the small differences (within
+  Monte Carlo error). They were replaced by the curves of the final stored waveforms, computed by notebooks 06 and 11, so
+  every figure now comes from the same waveforms. The previous values are in the git history of `article_results/`.
 * **The Optuna sampler has no seed**, so a new search (notebook 10) explores different β values and gives a similar,
   not identical, Pareto front. Notebook 09 shows that the stored trials come from this code. Like the 50 000-step
   waveform runs, a few trials follow a rounding-sensitive path, so on another computer their last digits can differ
   slightly from the database.
 * **Solution B regenerates exactly** (notebook 03b): its best result is reached early (iteration 705), before rounding
   differences can grow, so the regenerated waveform equals the stored one to ~10⁻¹⁰.
-* **Solution C regenerates to the same filtered performance** (notebook 03c): PSLR / ISLR after the LPF within ~0.05 dB of
+* **Solution C regenerates to the same filtered performance** (notebook 03c; bit-identical on the reference setup): PSLR / ISLR after the LPF within ~0.05 dB of
   Table II. Its best result is reached late (iteration ~24 700), so, as for A, the waveform itself is machine-dependent, and
   the unfiltered PSLR / ISLR (which C does not optimise) can differ by a few dB. The stored C waveform of the original run
   gives Table II row C exactly (notebook 04).

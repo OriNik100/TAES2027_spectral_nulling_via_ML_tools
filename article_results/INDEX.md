@@ -16,3 +16,5 @@ Each validation notebook compares its result with the matching file in its last 
 | `RMSE_871_lpf_considered.dat` | Fig. 13 | chirp, C, linearized — after the receiver LPF | `13_fig13_rmse_C.ipynb` |
 | `matched_filter_all.dat` | Fig. 12 | chirp, C, linearized — after the receiver LPF | `12_fig12_matched_filter_C.ipynb` |
 | `psd_all.dat`, `psd_all_tikz.dat`, `psd_all_tikz_2048.dat` | spectrum of solution C (not a figure in the paper) | chirp, C, linearized | — (matches `data/simulation_results_lpf_considered.npz` to 5·10⁻⁷ dB) |
+
+**December 2026 update:** the A column of `SER_all_wideband.dat` (Fig. 9) and the C column of `SER_lpf_considered.dat` (Fig. 11) were replaced by the results of notebooks 06 and 11 on the final stored waveforms (see README §7).

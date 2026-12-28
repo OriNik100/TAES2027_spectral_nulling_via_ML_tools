@@ -9,3 +9,4 @@ jupyter           # to open and run the notebooks
 
 # Versions used to check the notebooks: torch 2.15.0, numpy 2.5.3, scipy 1.18.1,
 # matplotlib 3.11.2, optuna 5.1.0, scikit-learn 1.9.1, plotly 7.2.0
+# For bit-identical regeneration of solutions A and C use requirements-exact.txt (Python 3.9).

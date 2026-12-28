@@ -1,0 +1,27 @@
+# Exact versions of the reference setup on which solutions A and C and the single-null waveform regenerate
+# BIT-IDENTICAL to the stored waveforms (data/simulation_results_1259.npz, data/simulation_results_lpf_considered.npz
+# and data/simulation_results_one_null.npz).
+#
+# Reference setup: Windows 11 (10.0.26100), Intel Core i7-10510U (AVX2), Python 3.9.1, torch CPU build
+# with 4 threads (default). Use a fresh Python 3.9 environment:
+#
+#     python -m venv venv39  &&  venv39\Scripts\activate      (Linux/macOS: source venv39/bin/activate)
+#     pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu    (CPU build, as on the reference setup)
+#     pip install -r requirements-exact.txt
+#
+# Full description of the reference setup and its numeric fingerprint: README section 1.
+#
+# Even with these versions, a processor with a different instruction set (e.g. AVX-512) may round
+# differently; the regenerated waveforms then match in performance (see README section 7), not sample by sample.
+# Everything that is computed FROM the stored waveforms (all figures and tables) does not depend on this.
+
+numpy==2.0.2
+scipy==1.13.1
+torch==2.8.0
+matplotlib==3.9.4
+optuna==4.7.0
+scikit-learn==1.6.1
+plotly==6.5.2
+pandas==2.3.3
+ipykernel==6.31.0
+jupyter
